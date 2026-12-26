@@ -1,0 +1,16 @@
+name: yarsoft_acquiring_tester
+description: Windows tester for YarSoft Acquiring
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.13.5
+dependencies:
+  flutter:
+    sdk: flutter
+  yarsoft_acquiring:
+    path: ../..
+  sqlite3: ^2.9.0
+flutter:
+  uses-material-design: true
+dev_dependencies:
+  lints: ^6.0.0
