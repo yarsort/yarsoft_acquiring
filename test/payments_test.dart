@@ -31,6 +31,8 @@ void main() {
     db = sqlite3.openInMemory();
     journal = SqlitePaymentJournal(db);
   });
+  /// sqlite3 2.x and 3.x both expose dispose().
+  // ignore: deprecated_member_use
   tearDown(() => db.dispose());
 
   test('empty or invalid serial port never opens a path', () async {

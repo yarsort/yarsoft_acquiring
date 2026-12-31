@@ -1,8 +1,16 @@
 # YarSoft Acquiring
 
-Dart-бібліотека для банківських терміналів у Windows. [План розробки та перевірки](docs/ROADMAP.md).
+Windows payment terminal integration for Dart and Flutter. Supports PrivatBank ECR JSON, Ingenico B-POS1 and Printec POSAPI. The B-POS1 and POSAPI adapters require the corresponding vendor's registered 32-bit COM component on the Windows workstation.
 
-Windows payment terminal library for Dart. [Development and verification plan](docs/ROADMAP.md).
+## Підключення / Installation
+
+```sh
+dart pub add yarsoft_acquiring
+```
+
+```dart
+import 'package:yarsoft_acquiring/yarsoft_acquiring.dart';
+```
 
 ## Перевірка без оплати / Read-only diagnostics
 
@@ -103,15 +111,3 @@ Use the returned slip only for printing. Never associate an uncorrelated last re
 Bpos.lastTransaction() повертає останню операцію журналу пристрою без автоматичної прив’язки до чека. Після успішної фінансової відповіді модуль викликає Confirm, потім окремо запитує сліп. Невідомий результат підтвердження потребує звірки.
 
 Use an explicit one-based merchant index. Check the installed component with --bpos-probe. Validate amount units, confirmation, receipts and terminal journal behavior on compatible hardware before deployment.
-
-## Windows Tester
-
-Проєкт Flutter у example/tester. Запуск із цієї папки через flutter run -d windows. Для готового налагоджувального запуску залишайте весь каталог Debug разом із DLL і data. Стиль REUI. Material 3 завжди вимкнений.
-
-1. Виберіть Printec POSAPI, COM та COM9 і натисніть «Перевірити зв’язок». Для одного мерчанта вибір автоматичний.
-2. «Остання операція термінала» читає журнал пристрою. Для конкретного платежу з локальної історії використовуйте «Перевірити вибрану за ID». Результат за сумою чи останнім записом автоматично не зараховується.
-3. Кнопки оплати й повернення надсилають реальні банківські команди після підтвердження. Для повернення виберіть схвалений продаж з RRN у локальній історії й задайте суму. Під час очікування можна надіслати запит на переривання. Остаточне рішення повертає термінал.
-4. При невизначеному результаті новий платіж заблоковано. Стан зберігається в %LOCALAPPDATA%\YarSoft\AcquiringTester\journal.sqlite. Звіряйте з відповіддю банку. Не видаляйте журнал для зняття блокування.
-5. На POSAPI повторний сліп може друкуватися на самому терміналі. Відсутність тексту не означає помилку оплати.
-
-Run the Flutter Windows project from example/tester. This is a live device utility. Payments, refunds and POSAPI copy requests require explicit confirmation. The initial V200t check covered connectivity, device information, one merchant and a journal lookup. No financial operation or printing was performed.

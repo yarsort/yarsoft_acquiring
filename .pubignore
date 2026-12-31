@@ -1,0 +1,13 @@
+# Ship the public Dart API, its tests and the command-line example.
+/*
+!/pubspec.yaml
+!/README.md
+!/CHANGELOG.md
+!/LICENSE
+!/analysis_options.yaml
+!/lib/
+!/test/
+!/example/
+/example/*
+!/example/yarsoft_acquiring_example.dart
+**/.gitkeep
