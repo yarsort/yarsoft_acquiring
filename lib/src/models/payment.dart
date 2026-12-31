@@ -1,32 +1,62 @@
 import 'receipt.dart';
 
+/// Outcome stored for one financial attempt.
 enum PaymentStatus {
+  /// Reserved before dispatch. A session may still be active.
   pending,
+
+  /// The adapter confirmed the requested operation.
   approved,
+
+  /// The terminal declined the request.
   declined,
+
+  /// The terminal reported a reversal.
   reversed,
+
+  /// The operation ended in cancellation.
   canceled,
+
+  /// The outcome requires independent verification before a retry.
   unknown,
+
+  /// The action failed before its dispatch marker.
   notSent,
 }
 
 /// The same receipt, organization and installment identify one payment across retries.
 final class PaymentRequest {
-  final String attemptId,
-      receiptId,
-      organizationId,
-      merchantId,
-      terminalId,
-      partId;
+  /// Unique journal key. Allocate a new key for each submission.
+  final String attemptId;
+
+  /// Host sale or return receipt, stable across retries.
+  final String receiptId;
+
+  /// Owner of the receipt and original purchase for a refund.
+  final String organizationId;
+
+  /// Protocol-specific merchant key or one-based B-POS1 index.
+  final String merchantId;
+
+  /// Stable local device ID, distinct from a bank-assigned ID.
+  final String terminalId;
+
+  /// Tender within a receipt. Defaults to 1 for a single card payment.
+  final String partId;
+
+  /// Positive integer in hundredths, for example 105 for 1.05.
   final int amountMinor;
+
+  /// Approved sale key, or a stable receipt: key for an external sale.
   final String? originalAttemptId;
 
-  /// Purchase slip supplied by the host for a refund only.
+  /// Purchase reference supplied by the host for a refund only.
   final String? originalRrn;
 
   /// Card amount of a verified host receipt without a local acquiring attempt.
   final int? externalPurchaseMinor;
 
+  /// Builds a request. Adapters validate it before reservation.
   const PaymentRequest({
     required this.attemptId,
     required this.receiptId,
@@ -40,10 +70,15 @@ final class PaymentRequest {
     this.externalPurchaseMinor,
   });
 
+  /// Whether an original purchase reference was supplied.
   bool get isRefund => originalAttemptId != null;
+
+  /// Two-decimal representation used by ECR JSON.
   String get amount =>
       '${amountMinor ~/ 100}.${(amountMinor % 100).toString().padLeft(2, '0')}';
 
+  /// Throws [ArgumentError] for invalid IDs, amounts or refund references.
+  /// The journal separately verifies the original purchase and remaining balance.
   void validate() {
     for (final id in [
       attemptId,
@@ -78,9 +113,25 @@ final class PaymentRequest {
 
 /// The slip is transient. Only allowlisted transaction data can be serialized.
 final class PaymentResult {
+  /// Financial outcome, independent of slip availability.
   final PaymentStatus status;
-  final String? responseCode, rrn, approvalCode, invoiceNumber;
+
+  /// Adapter-specific response code, if the device supplied one.
+  final String? responseCode;
+
+  /// Retrieval reference number used to identify the purchase for refunds.
+  final String? rrn;
+
+  /// Authorization code returned by the acquirer.
+  final String? approvalCode;
+
+  /// Terminal invoice reference used when requesting a slip copy.
+  final String? invoiceNumber;
+
+  /// Available masked details for a receipt.
   final CardPaymentData? card;
+
+  /// Print-only content or acknowledgement, omitted from the journal.
   final BankSlip? slip;
 
   /// Neutral payment details, not a provider-specific fiscal request.
@@ -94,6 +145,7 @@ final class PaymentResult {
     };
   }
 
+  /// Describes one response, retaining only the available fields.
   const PaymentResult(
     this.status, {
     this.responseCode,
@@ -105,18 +157,28 @@ final class PaymentResult {
   });
 }
 
+/// Persistence contract used by all financial adapters.
 abstract interface class PaymentJournal {
   /// Atomically reserve the terminal and receipt part before any network I/O.
   /// Returns the verified original RRN for refunds.
   String? reserve(PaymentRequest request, String endpoint);
+
+  /// Stores the outcome of a previously reserved attempt.
   void finish(String attemptId, PaymentResult result);
+
+  /// Returns the stored result or null when the key is absent.
   PaymentResult? lookup(String attemptId);
 }
 
 /// Durable lookup for protocols that issue a transaction ID before completion.
 abstract interface class TransactionJournal implements PaymentJournal {
+  /// Associates the terminal transaction with its pending local attempt.
   void recordTransactionId(String attemptId, String transactionId);
+
+  /// Returns recorded request fields for correlation, or null if absent.
   PaymentRequest? requestFor(String attemptId);
+
+  /// Returns the terminal ID of the transaction once recorded.
   String? transactionIdFor(String attemptId);
 }
 

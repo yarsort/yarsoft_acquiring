@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:yarsoft_acquiring/yarsoft_acquiring.dart';
 import 'package:test/test.dart';
 
-import 'connection.dart';
+import 'protocols/json/connection.dart';
 
 void main() {
   final device = TerminalDevice(

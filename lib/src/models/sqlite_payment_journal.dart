@@ -8,6 +8,8 @@ import 'receipt.dart';
 /// Use one durable database across terminals and processes. The caller owns it.
 final class SqlitePaymentJournal implements TransactionJournal {
   final Database _db;
+
+  /// Tables and uniqueness guards for attempts, endpoints and transaction IDs.
   static const schema = '''
       CREATE TABLE IF NOT EXISTS acquiring_attempts(
         id TEXT PRIMARY KEY NOT NULL, receipt TEXT NOT NULL, organization TEXT NOT NULL,
@@ -30,6 +32,8 @@ final class SqlitePaymentJournal implements TransactionJournal {
         ON acquiring_attempts(endpoint) WHERE status IN ('pending','unknown');
     ''';
 
+  /// Creates missing tables and indexes and upgrades legacy card metadata.
+  /// Keep the supplied database open until all operations have completed.
   SqlitePaymentJournal(this._db) {
     _db.execute(schema);
     final columns = _db.select('PRAGMA table_info(acquiring_attempts)');
@@ -152,6 +156,8 @@ final class SqlitePaymentJournal implements TransactionJournal {
     return _result(row);
   }
 
+  /// Most recently inserted local attempt matching the supplied filters.
+  /// Includes unsent requests. Returns null if no record matches.
   PaymentAttempt? lastAttempt({
     required String terminalId,
     String? organizationId,
@@ -232,6 +238,7 @@ final class SqlitePaymentJournal implements TransactionJournal {
     return rows.isEmpty ? null : rows.single['transaction_id'] as String;
   }
 
+  /// Pending and unknown attempt keys in insertion order.
   List<String> get unresolved => _db
       .select(
         "SELECT id FROM acquiring_attempts WHERE status IN ('pending','unknown') ORDER BY rowid",

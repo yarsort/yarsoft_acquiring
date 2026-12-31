@@ -1,7 +1,12 @@
+/// Read-only Windows diagnostics. Pass HOST and optional PORT, --bpos-probe, or
+/// --posapi-probe optionally followed by a COM port and --last.
+library;
+
 import 'dart:io';
 
 import 'package:yarsoft_acquiring/yarsoft_acquiring.dart';
 
+/// Probes the component or device without submitting financial commands.
 Future<void> main(List<String> args) async {
   if (args.length == 1 && args.single == '--bpos-probe') {
     try {

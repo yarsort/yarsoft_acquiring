@@ -6,7 +6,10 @@ import '../yarsoft_acquiring_base.dart';
 import 'serial.dart';
 import 'tcp.dart';
 
+/// Sends one packet and awaits one frame within a shared time limit.
 typedef Exchange = Future<List<int>> Function(List<int>, Duration);
+
+/// Consumes a byte, updating the buffer until it can return a full frame.
 typedef FrameDecoder = List<int>? Function(List<int> buffer, int byte);
 
 final _active = <String>{};
@@ -21,6 +24,7 @@ final class TerminalChannel {
 
   TerminalChannel._(this._write, this._read, this._decode);
 
+  /// Writes one packet without consuming a response.
   Future<void> write(List<int> packet, Duration limit) async {
     if (limit <= Duration.zero) throw TimeoutException('Write deadline');
     await _write(packet, limit);
@@ -48,6 +52,7 @@ final class TerminalChannel {
     return _frames.isEmpty ? null : _frames.removeFirst();
   }
 
+  /// Writes once and waits for a frame within the remaining deadline.
   Future<List<int>> exchange(List<int> packet, Duration limit) async {
     final timer = Stopwatch()..start();
     await write(packet, limit);
@@ -59,6 +64,8 @@ final class TerminalChannel {
   }
 }
 
+/// Opens one exclusive endpoint for sequential request-response exchanges.
+/// The transport closes when the callback returns or throws.
 Future<T> withChannel<T>(
   TerminalConnection connection,
   Duration timeout,
@@ -71,6 +78,8 @@ Future<T> withChannel<T>(
   (channel) => run(channel.exchange),
 );
 
+/// Shares a single framed reader across financial and service messages.
+/// Rejects concurrent use of this endpoint in the current isolate.
 Future<T> withDuplexChannel<T>(
   TerminalConnection connection,
   Duration timeout,

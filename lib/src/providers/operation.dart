@@ -6,6 +6,9 @@ typedef PaymentAction = Future<PaymentResult> Function(
   void Function() markDispatched,
 );
 
+/// Validates and reserves before invoking the adapter, then persists its result.
+/// Action errors become notSent before dispatch or unknown afterwards.
+/// Validation, reservation and journal completion failures propagate.
 Future<PaymentResult> runPayment({
   required PaymentRequest request,
   required PaymentJournal journal,
