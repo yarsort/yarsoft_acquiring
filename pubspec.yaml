@@ -2,6 +2,8 @@ name: yarsoft_acquiring
 description: Windows payment terminal integration for Dart and Flutter with PrivatBank ECR JSON, Ingenico B-POS1, Printec POSAPI and a SQLite payment journal.
 version: 1.0.0
 homepage: https://yarsoft.com.ua/
+repository: https://github.com/yarsort/yarsoft_acquiring
+issue_tracker: https://github.com/yarsort/yarsoft_acquiring/issues
 platforms:
   windows:
 topics:
